@@ -171,13 +171,10 @@ class MessagesController extends Controller
     {
         $favorite = Chatify::inFavorite($request['id']);
         $fetch = User::where('id', $request['id'])->first();
-        if ($fetch) {
-            $userAvatar = Chatify::getUserWithAvatar($fetch)->avatar;
-        }
         return Response::json([
             'favorite' => $favorite,
             'fetch' => $fetch?->only(['id', 'name']),
-            'user_avatar' => $userAvatar ?? null,
+            'user_avatar' => $fetch?->avatarUrl(),
         ]);
     }
 

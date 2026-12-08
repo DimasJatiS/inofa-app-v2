@@ -1300,6 +1300,9 @@ $(document).ready(function () {
   // make message input autosize.
   autosize($(".m-send"));
 
+  // Open the selected conversation now; waiting for Pusher left chat blank when Pusher is unconfigured or offline
+  if (getMessengerId() != 0) IDinfo(getMessengerId());
+
   // check if pusher has access to the channel [Internet status]
   pusher.connection.bind("state_change", function (states) {
     let selector = $(".internet-connection");

@@ -57,7 +57,7 @@
                     {{-- Upload Avatar --}}
                     <div class="flex flex-col items-center">
                         <div class="avatar av-l upload-avatar-preview w-32 h-32 rounded-full bg-cover bg-center mb-3 border-4 border-neutral-100"
-                            style="background-image: url('{{ Chatify::getUserWithAvatar(Auth::user())->avatar }}');">
+                            style="background-image: url('{{ Auth::user()->avatarUrl() }}');">
                         </div>
                         <p class="upload-avatar-details text-b-3 text-neutral-500 mb-3"></p>
                         <label

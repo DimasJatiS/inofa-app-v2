@@ -35,6 +35,17 @@ class User extends Authenticatable
         return $this->hasOne(DeveloperProfile::class);
     }
 
+    // Same rule as the navbar and chat list: stored path on the public disk, external URL as-is, else generated initials
+    public function avatarUrl(): string
+    {
+        $avatar = $this->getRawOriginal('avatar');
+        if (! $avatar) {
+            return 'https://ui-avatars.com/api/?name=' . urlencode($this->name);
+        }
+
+        return filter_var($avatar, FILTER_VALIDATE_URL) ? $avatar : asset('storage/' . $avatar);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

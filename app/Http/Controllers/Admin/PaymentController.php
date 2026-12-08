@@ -176,11 +176,10 @@ class PaymentController extends Controller
                 ], 400);
             }
 
-            // Check if already transferred
-            if ($payment->status === 'transferred') {
+            if (! $payment->canBeReleased()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Payment has already been transferred.'
+                    'message' => 'Funds can only be released after the client marks the project completed.'
                 ], 400);
             }
 

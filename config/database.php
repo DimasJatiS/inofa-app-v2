@@ -59,7 +59,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                // Relative paths (e.g. database/certs/aiven-ca.pem) resolve from the app root; serverless cwd varies
+                PDO::MYSQL_ATTR_SSL_CA => ($ca = env('MYSQL_ATTR_SSL_CA')) && ! str_starts_with($ca, '/') ? base_path($ca) : $ca,
             ]) : [],
         ],
 

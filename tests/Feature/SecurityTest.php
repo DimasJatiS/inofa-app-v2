@@ -130,10 +130,66 @@ class SecurityTest extends TestCase
             ->assertNotFound()->assertDontSee('Rahasia');
     }
 
+    public function test_escrow_is_not_released_before_client_completes_project(): void
+    {
+        Event::fake([PaymentStatusUpdated::class]);
+        $agreement = $this->agreement($this->user('consumer'), $this->user('developer'), status: 'active');
+        $payment = Payment::create(['project_agreement_id' => $agreement->id, 'amount' => 100, 'status' => 'confirmed']);
+
+        $this->actingAs($this->user('admin'))->post("/admin/payments/{$payment->id}/transfer")->assertStatus(400);
+        $this->assertFalse($payment->fresh()->admin_transferred);
+    }
+
+    public function test_completing_agreement_completes_its_project(): void
+    {
+        $consumer = $this->user('consumer');
+        $project = $this->project($consumer);
+        $project->update(['status' => 'in_progress']);
+        $agreement = $this->agreement($consumer, $this->user('developer'), status: 'active');
+        $agreement->update(['project_id' => $project->id]);
+
+        $this->actingAs($consumer)->post("/consumer/agreements/{$agreement->id}/complete")->assertRedirect('/dashboard');
+
+        $this->assertSame('completed', $agreement->fresh()->status);
+        $this->assertSame('completed', $project->fresh()->status);
+    }
+
+    public function test_suspended_user_loses_open_session(): void
+    {
+        $developer = $this->user('developer');
+        $this->actingAs($developer)->get('/profile')->assertOk();
+
+        $developer->update(['status' => 'suspended']);
+
+        $this->actingAs($developer)->get('/profile')->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_chat_push_failure_does_not_break_the_request(): void
+    {
+        $messenger = app('ChatifyMessenger');
+        $messenger->pusher = new class {
+            public function trigger(...$args) { throw new \RuntimeException('pusher down'); }
+        };
+
+        $this->assertFalse($messenger->push('private-chatify.1', 'messaging', []));
+    }
+
+    public function test_chat_page_does_not_expose_pusher_secret(): void
+    {
+        config(['chatify.pusher.key' => 'public-key-123', 'chatify.pusher.secret' => 'super-secret-xyz', 'chatify.pusher.app_id' => '424242']);
+
+        $this->actingAs($this->user('consumer'))->get('/chatify')
+            ->assertOk()
+            ->assertSee('public-key-123')
+            ->assertDontSee('super-secret-xyz')
+            ->assertDontSee('424242');
+    }
+
     public function test_paid_out_payments_cannot_be_reopened_or_approved_again(): void
     {
         Event::fake([PaymentStatusUpdated::class]);
-        $agreement = $this->agreement($this->user('consumer'), $this->user('developer'));
+        $agreement = $this->agreement($this->user('consumer'), $this->user('developer'), status: 'completed');
         $payment = Payment::create(['project_agreement_id' => $agreement->id, 'amount' => 100, 'status' => 'confirmed']);
         $admin = $this->user('admin');
 

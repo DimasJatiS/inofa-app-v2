@@ -47,6 +47,10 @@ class EscrowController extends Controller
             return back()->with('error', 'Pembayaran belum dikonfirmasi atau sudah ditransfer.');
         }
 
+        if (! $payment->canBeReleased()) {
+            return back()->with('error', 'Dana hanya bisa dicairkan setelah klien menandai proyek selesai.');
+        }
+
         $request->validate(['proof' => 'nullable|mimes:jpg,jpeg,png,pdf|max:5120']);
 
         if ($request->hasFile('proof')) {

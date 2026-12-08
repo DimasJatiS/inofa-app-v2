@@ -111,6 +111,13 @@ class Payment extends Model
         ]);
     }
 
+    // Escrow: funds go to the developer only after the client has marked the agreement completed
+    public function canBeReleased(): bool
+    {
+        return $this->status === 'confirmed'
+            && $this->agreement?->status === ProjectAgreement::STATUS_COMPLETED;
+    }
+
     public function markAsTransferred(): void
     {
         $this->update([

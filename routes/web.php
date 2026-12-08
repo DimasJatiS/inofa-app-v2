@@ -7,7 +7,6 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
-use App\Http\Controllers\Admin\AgreementValidationController;
 
 Route::middleware(['web', 'auth', 'role:admin'])
     ->prefix('admin')
@@ -37,8 +36,9 @@ Route::middleware(['web', 'auth', 'role:admin'])
         Route::post('/payments/{id}/transfer', [PaymentController::class, 'transfer'])->name('payments.transfer');
 
         /* ---------------- COMPLAINTS ---------------- */
-        Route::get('/complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');
-        Route::get('/complaints/{id}', [AdminComplaintController::class, 'show'])->name('complaints.show');
+        // Complaints are managed in the admin dashboard tab; there are no separate complaint views
+        Route::redirect('/complaints', '/admin/dashboard?tab=complaints')->name('complaints.index');
+        Route::get('/complaints/{id}', fn () => redirect('/admin/dashboard?tab=complaints'))->name('complaints.show');
         Route::get('/complaints/{id}/response', [AdminComplaintController::class, 'response'])->name('complaints.response');
         Route::patch('/complaints/{id}/resolve', [AdminComplaintController::class, 'resolve'])->name('complaints.resolve');
         Route::patch('/complaints/{id}/reject', [AdminComplaintController::class, 'reject'])->name('complaints.reject');
@@ -58,6 +58,15 @@ use App\Http\Controllers\ComplaintController;
 Route::get('/', function () {
     return view('landing');
 })->name('landing');
+
+// Serves the public disk when it is not a local symlink (R2 on Vercel). Locally nginx serves these files before Laravel.
+Route::get('/storage/{path}', function (string $path) {
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    abort_if(str_contains($path, '..'), 404);
+    abort_unless($disk->exists($path), 404);
+
+    return $disk->response($path, null, ['Cache-Control' => 'public, max-age=86400']);
+})->where('path', '.*')->name('storage.public');
 
 // Auth By Role
 Route::middleware(['auth', 'role:consumer'])
@@ -196,16 +205,14 @@ Route::middleware(['auth', 'admin.access'])->group(function () {
 
 // DEVELOPER ROUTING
 use App\Http\Controllers\Developer\AgreementController as DevAgreement;
-use App\Http\Controllers\Developer\ProjectController as DevProject;
-use App\Http\Controllers\Developer\EarningsController as DevEarnings;
 use App\Http\Controllers\Developer\SearchController as DevSearch;
 
 Route::middleware(['auth', 'role:developer'])->prefix('developer')->as('developer.')->group(function () {
 
     /* ---------- Agreements (active / completed) ---------- */
-    Route::get('/agreements', [DevAgreement::class, 'index'])
-        ->name('agreements.index');
-    Route::get('/agreements/{agreement}', [DevAgreement::class, 'show'])
+    // These pages have no views; the proposals page already lists agreements
+    Route::redirect('/agreements', '/developer/proposals')->name('agreements.index');
+    Route::get('/agreements/{agreement}', fn () => redirect()->route('developer.proposals.index'))
         ->name('agreements.show');
     Route::patch('/agreements/{agreement}/progress', [DevAgreement::class, 'updateProgress'])
         ->name('agreements.updateProgress');
@@ -217,14 +224,13 @@ Route::middleware(['auth', 'role:developer'])->prefix('developer')->as('develope
         ->name('proposals.index');
 
     /* ---------- Browse Open Projects ---------- */
-    Route::get('/projects', [DevProject::class, 'index'])
-        ->name('projects.index');
-    Route::get('/projects/{project}', [DevProject::class, 'show'])
+    // Project browsing lives in search.projects; these names are kept for existing links
+    Route::redirect('/projects', '/search/projects')->name('projects.index');
+    Route::get('/projects/{project}', fn ($project) => redirect()->route('search.projects.show', $project))
         ->name('projects.show');
 
     /* ---------- Earnings & Payment History ---------- */
-    Route::get('/earnings', [DevEarnings::class, 'index'])
-        ->name('earnings.index');
+    Route::redirect('/earnings', '/dashboard')->name('earnings.index');
 
     /* ---------- Search (API) ---------- */
     Route::get('/search', [DevSearch::class, 'index'])
@@ -235,7 +241,8 @@ Route::middleware(['auth', 'role:developer'])->prefix('developer')->as('develope
 use App\Http\Controllers\Admin\EscrowController;
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->as('admin.')->group(function () {
-    Route::get('/escrow', [EscrowController::class, 'index'])->name('escrow.index');
+    // Payments are managed in the admin dashboard tabs; there is no separate escrow view
+    Route::redirect('/escrow', '/admin/dashboard')->name('escrow.index');
     Route::post('/escrow/{id}/confirm', [EscrowController::class, 'confirm'])->name('escrow.confirm');
     Route::post('/escrow/{id}/transfer', [EscrowController::class, 'transfer'])->name('escrow.transfer');
     Route::post('/escrow/{id}/refund', [EscrowController::class, 'refund'])->name('escrow.refund');

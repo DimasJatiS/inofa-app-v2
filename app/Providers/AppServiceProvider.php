@@ -17,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Overrides Chatify's own binding (package providers register first)
+        $this->app->bind('ChatifyMessenger', \App\Support\SafeChatifyMessenger::class);
     }
 
     /**

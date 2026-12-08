@@ -11,6 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [\App\Http\Middleware\LogoutSuspendedUser::class]);
+
+        // Vercel (and the Docker nginx) terminate TLS in front of PHP; trust them so URLs and cookies use https
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'admin.access' => \App\Http\Middleware\AdminAccessControl::class,

@@ -82,7 +82,7 @@
             return;
         }
 
-        fetch(`/chat/update-conversation-title/${conversationId}`, {
+        fetch(`{{ url(config('chatify.routes.prefix')) }}/update-conversation-title/${conversationId}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

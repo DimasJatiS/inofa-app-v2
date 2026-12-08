@@ -25,7 +25,8 @@ class ProposalStatusUpdated extends Notification implements ShouldBroadcast
 
     public function via($notifiable)
     {
-        return ['database', 'broadcast'];
+        // The DB row is written by ProposalController into user_notifications (custom schema), so only broadcast here
+        return ['broadcast'];
     }
 
     public function toDatabase($notifiable)

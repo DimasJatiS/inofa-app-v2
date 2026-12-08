@@ -33,12 +33,26 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off: /storage/{path} is the public-disk route in routes/web.php (nothing uses signed private URLs)
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
 
-        'public' => [
+        // On Vercel (read-only disk) uploads go to an S3-compatible bucket (Cloudflare R2) when R2_BUCKET is set;
+        // files are still served from /storage/... by the route in routes/web.php, so views need no change.
+        'public' => env('R2_BUCKET') ? [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'url' => env('APP_URL').'/storage',
+            'throw' => false,
+            'report' => true,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => env('APP_URL').'/storage',

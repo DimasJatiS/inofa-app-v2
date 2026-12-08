@@ -1,0 +1,16 @@
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/app/public/*
+/storage/logs/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/framework/cache/data/*
+/.omc
+/.env
+/.env.*
+!/.env.example
+/docker
+/tests

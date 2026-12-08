@@ -8,7 +8,20 @@
         allowedImages: {!! json_encode(config('chatify.attachments.allowed_images')) !!},
         allowedFiles: {!! json_encode(config('chatify.attachments.allowed_files')) !!},
         maxUploadSize: {{ Chatify::getMaxUploadSize() }},
-        pusher: {!! json_encode(config('chatify.pusher')) !!},
+        {{-- Browser gets only public settings: never the secret. wsHost/port only for a self-hosted server; on *.pusher.com the "host" is the REST API, not the websocket host --}}
+        @php($pusherOpts = config('chatify.pusher.options'))
+        @php($selfHosted = ! str_ends_with((string) $pusherOpts['host'], '.pusher.com'))
+        pusher: {!! json_encode([
+            'debug' => config('chatify.pusher.debug'),
+            'key' => config('chatify.pusher.key'),
+            'options' => array_filter([
+                'cluster' => $pusherOpts['cluster'],
+                'encrypted' => $pusherOpts['encrypted'],
+                'useTLS' => $pusherOpts['useTLS'],
+                'host' => $selfHosted ? $pusherOpts['host'] : null,
+                'port' => $selfHosted ? $pusherOpts['port'] : null,
+            ], fn ($v) => $v !== null),
+        ]) !!},
         pusherAuthEndpoint: '{{ route('pusher.auth') }}'
     };
     window.chatify.allAllowedExtensions = chatify.allowedImages.concat(chatify.allowedFiles);

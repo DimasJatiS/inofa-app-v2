@@ -53,8 +53,14 @@ class AgreementController extends Controller
                 ->where('status', 'active')
                 ->firstOrFail();
 
-            $agreement->status = ProjectAgreement::STATUS_COMPLETED;
-            $agreement->save();
+            DB::transaction(function () use ($agreement) {
+                $agreement->status = ProjectAgreement::STATUS_COMPLETED;
+                $agreement->progress = 100;
+                $agreement->save();
+
+                // Otherwise the project stays "in_progress" forever
+                $agreement->project?->update(['status' => 'completed']);
+            });
 
             return redirect()->route('dashboard')
                 ->with('success', 'Project marked as completed successfully!');

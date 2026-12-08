@@ -28,3 +28,5 @@ Thumbs.db
 meilisearch.exe
 # Database Meilisearch lokal (berisi data pengguna)
 /data.ms
+.vercel
+.env*
