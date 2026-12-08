@@ -37,10 +37,10 @@
                 @enderror
             </div>
 
-            <div>
+            <div x-data="{ pwd: '' }">
                 <label for="password" class="block text-b-1 font-medium text-neutral-700 mb-2">New Password</label>
                 <div class="relative">
-                    <input type="password" id="password" name="password"
+                    <input type="password" id="password" name="password" x-model="pwd" autocomplete="new-password"
                         class="w-full px-4 py-2.5 pr-12 text-b-1 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition"
                         required>
                     <button type="button" onclick="togglePassword('password')"
@@ -53,6 +53,7 @@
                         </svg>
                     </button>
                 </div>
+                <x-password-requirements />
                 @error('password', 'updatePassword')
                     <p class="mt-1 text-b-3 text-red-500">{{ $message }}</p>
                 @enderror

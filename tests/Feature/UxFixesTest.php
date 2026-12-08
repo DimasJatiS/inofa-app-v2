@@ -68,4 +68,30 @@ class UxFixesTest extends TestCase
 
         $this->get('/auth/google')->assertRedirect(route('login'))->assertSessionHasErrors('email');
     }
+
+    public function test_password_rules_match_the_requirements_shown_to_users(): void
+    {
+        $register = fn (string $pwd) => $this->post('/register', [
+            'name' => 'Rules', 'email' => uniqid().'@example.com', 'role' => 'consumer',
+            'password' => $pwd, 'password_confirmation' => $pwd,
+        ]);
+
+        foreach (['password1', 'Password', 'Pass1'] as $weak) {   // no uppercase, no number, too short
+            $register($weak)->assertSessionHasErrors('password');
+            $this->assertGuest();
+        }
+
+        $register('Password1')->assertSessionHasNoErrors();
+        $this->assertAuthenticated();
+    }
+
+    public function test_forgot_and_reset_password_pages_show_the_new_design(): void
+    {
+        $this->get('/forgot-password')->assertOk()->assertSee('Reset your password')->assertSee('Back to log in');
+
+        $this->get('/reset-password/some-token?email=user@example.com')->assertOk()
+            ->assertSee('Create a new password')
+            ->assertSee('At least 1 uppercase letter')
+            ->assertSee('readonly', false);
+    }
 }

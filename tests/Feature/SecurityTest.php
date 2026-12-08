@@ -39,7 +39,7 @@ class SecurityTest extends TestCase
 
     public function test_public_registration_cannot_create_admin(): void
     {
-        $form = ['name' => 'X', 'email' => 'x@example.com', 'password' => 'password', 'password_confirmation' => 'password'];
+        $form = ['name' => 'X', 'email' => 'x@example.com', 'password' => 'Password123', 'password_confirmation' => 'Password123'];
 
         $this->post('/register', $form + ['role' => 'admin'])->assertSessionHasErrors('role');
         $this->assertDatabaseMissing('users', ['email' => 'x@example.com']);

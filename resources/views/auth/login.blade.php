@@ -56,6 +56,15 @@
                         class="text-primary-500 underline hover:no-underline">Create account</a>
                 </p>
 
+                @if (session('status'))
+                    <div class="mt-4 flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 p-4 font-sans text-b-2 text-green-800" role="status">
+                        <svg class="h-5 w-5 shrink-0 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>{{ session('status') }}</span>
+                    </div>
+                @endif
+
                 {{-- Google sign-in --}}
                 <a href="{{ route('social.redirect', ['driver' => 'google']) }}"
                     class="mt-4 sm:mt-6 flex items-center justify-center gap-3

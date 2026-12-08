@@ -180,37 +180,8 @@
                              focus:ring-2 focus:ring-primary-500" />
                         </div>
 
-                        {{-- Hint list (muncul hanya jika ada input tapi belum valid) --}}
-                        <ul x-show="pwd && !(/[A-Z]/.test(pwd) && /\d/.test(pwd) && pwd.length >= 8)" x-transition
-                            class="mt-2 space-y-1 font-sans text-b-3 text-neutral-600">
-                            <li class="flex items-center gap-2">
-                                <svg class="h-4 w-auto text-primary-500/65" viewBox="0 0 24 24" fill="none">
-                                    <path
-                                        d="M7.5 12L10.5 15L16.5 9M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
-                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                </svg>
-                                At least 1 uppercase
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <svg class="h-4 w-auto text-primary-500/65" viewBox="0 0 24 24" fill="none">
-                                    <path
-                                        d="M7.5 12L10.5 15L16.5 9M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
-                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                </svg>
-                                At least 1 number
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <svg class="h-4 w-auto text-primary-500/65" viewBox="0 0 24 24" fill="none">
-                                    <path
-                                        d="M7.5 12L10.5 15L16.5 9M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
-                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                </svg>
-                                At least 8 characters
-                            </li>
-                        </ul>
+                        {{-- Same rules as the server (Password::defaults) --}}
+                        <x-password-requirements />
 
                         <x-input-error :messages="$errors->get('password')" class="mt-1" />
                     </div>

@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Alpine: hide x-cloak elements until Alpine has initialised */
+[x-cloak] { display: none !important; }
+
 /* ========== GLOBAL SCROLLBAR ========== */
 @layer base {
     /* Webkit (Chrome, Edge, Safari) */
