@@ -410,7 +410,7 @@
                                 </div>
                                 <div class="bg-white p-3 rounded-lg shadow-sm">
                                     <p class="text-xs text-gray-500 mb-1">Total Earned</p>
-                                    <p class="font-bold text-green-600">Rp ${(stats.total_earned || 0).toLocaleString('id-ID')}</p>
+                                    <p class="font-bold text-green-600">Rp ${Number(stats.total_earned || 0).toLocaleString('id-ID')}</p>
                                 </div>
                                 <div class="bg-white p-3 rounded-lg shadow-sm">
                                     <p class="text-xs text-gray-500 mb-1">Experience</p>

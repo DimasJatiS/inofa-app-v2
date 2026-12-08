@@ -52,6 +52,8 @@ class ProposalController extends Controller
      */
     public function store(Request $request)
     {
+        $this->dropEmptyRows($request);
+
         $validator = Validator::make($request->all(), [
             'to_id' => 'required|exists:users,id',
             'project_id' => ['nullable', Rule::exists('projects', 'id')->where('consumer_id', $request->to_id)],
@@ -215,6 +217,8 @@ class ProposalController extends Controller
      */
     public function update(Request $request, $agreementId)
     {
+        $this->dropEmptyRows($request);
+
         $validator = Validator::make($request->all(), [
             'project_title' => 'required|string|max:255',
             'client_name' => 'required|string|max:255',
@@ -546,5 +550,21 @@ class ProposalController extends Controller
             DB::rollBack();
             return response()->json(['success' => false, 'message' => $e->getMessage()], 400);
         }
+    }
+
+    /**
+     * "Add Item" rows left blank would fail the required rules on every field, so ignore them.
+     */
+    private function dropEmptyRows(Request $request): void
+    {
+        $keep = fn (array $rows, array $fields) => array_values(array_filter($rows, function ($row) use ($fields) {
+            return is_array($row) && collect($fields)->contains(fn ($f) => filled($row[$f] ?? null));
+        }));
+
+        $request->merge([
+            'price_details' => $keep((array) $request->input('price_details', []), ['item', 'price']),
+            'mvp_features' => $keep((array) $request->input('mvp_features', []), ['name', 'description']),
+            'deliverables' => array_values(array_filter((array) $request->input('deliverables', []), 'filled')),
+        ]);
     }
 }

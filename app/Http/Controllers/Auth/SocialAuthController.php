@@ -16,6 +16,10 @@ class SocialAuthController extends Controller
     {
         abort_unless(in_array($driver, self::DRIVERS, true), 404);
 
+        if (! config("services.{$driver}.client_id")) {
+            return redirect()->route('login')->withErrors(['email' => 'Google login is not available yet. Please sign in with email.']);
+        }
+
         return Socialite::driver($driver)->redirect();
     }
 
@@ -23,7 +27,14 @@ class SocialAuthController extends Controller
     {
         abort_unless(in_array($driver, self::DRIVERS, true), 404);
 
-        $socialUser = Socialite::driver($driver)->stateless()->user();
+        try {
+            $socialUser = Socialite::driver($driver)->stateless()->user();
+        } catch (\Throwable $e) {
+            // User cancelled on Google's page, or the code expired: send them back instead of a 500
+            report($e);
+
+            return redirect()->route('login')->withErrors(['email' => 'Google sign-in was cancelled or failed. Please try again.']);
+        }
 
         // 1. Cari user berdasarkan provider + provider_id
         $user = User::where('provider', $driver)

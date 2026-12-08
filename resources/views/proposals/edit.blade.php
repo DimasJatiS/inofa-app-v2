@@ -455,7 +455,7 @@
         // --- 0. POPULATE EXISTING DATA FOR EDIT MODE ---
         @if(isset($agreement))
         // Populate price details
-        const existingPriceDetails = @json($agreement->price_details ?? []);
+        const existingPriceDetails = @json(array_values(old('price_details', $agreement->price_details ?? [])));
         const priceDetailsContainer = document.getElementById('price-details-container');
         if (existingPriceDetails && existingPriceDetails.length > 0) {
             priceDetailsContainer.innerHTML = ''; // Clear default
@@ -486,7 +486,7 @@
         }
 
         // Populate MVP features
-        const existingMvpFeatures = @json($agreement->projects_mvp ?? []);
+        const existingMvpFeatures = @json(array_values(old('mvp_features', $agreement->projects_mvp ?? [])));
         const mvpContainer = document.getElementById('mvp-features-container');
         if (existingMvpFeatures && existingMvpFeatures.length > 0) {
             mvpContainer.innerHTML = ''; // Clear default
@@ -522,7 +522,7 @@
         }
 
         // Populate deliverables
-        const existingDeliverables = @json($agreement->deliverables ?? []);
+        const existingDeliverables = @json(array_values(old('deliverables', $agreement->deliverables ?? [])));
         const deliverablesContainer = document.getElementById('deliverables-container');
         if (existingDeliverables && existingDeliverables.length > 0) {
             deliverablesContainer.innerHTML = ''; // Clear default

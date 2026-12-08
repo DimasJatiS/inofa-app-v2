@@ -66,4 +66,18 @@ class Project extends Model
     {
         return $this->agreements();
     }
+
+    /** Skill levels as chosen when posting a project (skills.*.required_level is 1-4). */
+    public const SKILL_LEVELS = [1 => 'Beginner', 2 => 'Intermediate', 3 => 'Advanced', 4 => 'Expert'];
+
+    public static function skillLevelLabel($level): ?string
+    {
+        return $level ? (self::SKILL_LEVELS[(int) round($level)] ?? null) : null;
+    }
+
+    /** Overall experience level: the average required level of the project's skills. */
+    public function experienceLabel(): ?string
+    {
+        return self::skillLevelLabel($this->skills->avg('pivot.required_level'));
+    }
 }

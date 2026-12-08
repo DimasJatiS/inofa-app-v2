@@ -170,14 +170,15 @@ class SearchController extends Controller
     private function getExperienceLevelRange($experience)
     {
         switch ($experience) {
+            // Same rounding of the 1-4 average as Project::experienceLabel()
             case 'beginner':
-                return [1, 2];
+                return [1, 1.49];
             case 'intermediate':
-                return [2.01, 3.5];
+                return [1.5, 2.49];
             case 'advance':
-                return [3.51, 4.5];
+                return [2.5, 3.49];
             case 'expert':
-                return [4.51, 5];
+                return [3.5, 4];
             default:
                 return null;
         }

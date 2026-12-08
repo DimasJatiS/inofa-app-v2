@@ -115,9 +115,9 @@
 
                             </div>
                             <p class="text-b-1 text-primary-700 mb-1">Total Earnings</p>
-                            <p class="text-h-3 font-bold text-primary-900 mb-4">Rp.{{ number_format($earnings, 0) }}</p>
+                            <p class="text-h-3 font-bold text-primary-900 mb-4">Rp {{ number_format($earnings, 0, ',', '.') }}</p>
                             <p class="text-b-3 {{ $earningsIncrease >= 0 ? 'text-primary-600' : 'text-red-600' }}">
-                                {{ $earningsIncrease >= 0 ? '+' : '' }}Rp.{{ number_format(abs($earningsIncrease), 0) }} this month
+                                {{ $earningsIncrease >= 0 ? '+' : '' }}Rp {{ number_format(abs($earningsIncrease), 0, ',', '.') }} this month
                             </p>
                         </div>
 
@@ -440,7 +440,7 @@
                                     <div class="flex flex-col items-start lg:items-end gap-3 w-full lg:w-auto">
                                         <div class="text-left lg:text-right w-full">
                                             <p class="text-h-5 font-bold text-neutral-900 flex items-center gap-1">
-                                                Rp<span x-text="agreement.final_price.toLocaleString('id-ID')"></span>
+                                                Rp<span x-text="Number(agreement.final_price).toLocaleString('id-ID')"></span>
                                             </p>
                                             <p class="text-b-3 text-neutral-600">Payment</p>
                                             <p class="text-b-3 text-neutral-600 flex items-center gap-1 mt-3">

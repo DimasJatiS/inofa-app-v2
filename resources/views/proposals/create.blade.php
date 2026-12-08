@@ -73,7 +73,7 @@
                                         </label>
                                         <input type="text" name="project_title" id="project_title"
                                             class="w-full px-4 py-3 bg-neutral-10 border border-neutral-200 rounded-lg text-b-1 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition"
-                                            value="{{ old('project_title') }}"
+                                            value="{{ old('project_title', $project->title ?? '') }}"
                                             placeholder="Example: E-Commerce Mobile App Development" required>
                                     </div>
 
@@ -649,15 +649,30 @@
         startDateInput.addEventListener('change', updateTimelinePreview);
         endDateInput.addEventListener('change', updateTimelinePreview);
 
-        // Debug: Log form data sebelum submit
-        document.getElementById('proposalForm').addEventListener('submit', function(e) {
-            const formData = new FormData(this);
-            console.log('=== FORM DATA DEBUG ===');
-            for (let [key, value] of formData.entries()) {
-                console.log(key + ':', value);
-            }
-            console.log('project_id from hidden input:', document.querySelector('input[name="project_id"]')?.value);
-            // e.preventDefault(); // Uncomment untuk mencegah submit saat debug
+        // --- 4. RESTORE INPUT AFTER A VALIDATION ERROR ---
+        // Rebuild the dynamic rows with the same "add" handlers, then fill them from old input
+        const oldPrices = @json(array_values(old('price_details', [])));
+        const oldFeatures = @json(array_values(old('mvp_features', [])));
+        const oldDeliverables = @json(array_values(old('deliverables', [])));
+        const fillRows = (rows, addBtnId, selector, fill) => rows.forEach((row, i) => {
+            if (i > 0) document.getElementById(addBtnId).click();
+            fill(document.querySelectorAll(selector)[i], row);
         });
+        fillRows(oldPrices, 'add-price-detail', '.price-detail-item', (el, r) => {
+            el.querySelector('.price-item').value = r.item ?? '';
+            el.querySelector('.price-amount').value = r.price ?? '';
+        });
+        fillRows(oldFeatures, 'add-mvp-feature', '.mvp-feature-item', (el, r) => {
+            el.querySelector('input[type=text]').value = r.name ?? '';
+            el.querySelector('input[type=number]').value = r.priority ?? '';
+            el.querySelector('textarea').value = r.description ?? '';
+        });
+        fillRows(oldDeliverables, 'add-deliverable', '.deliverable-item', (el, v) => {
+            el.querySelector('input').value = v ?? '';
+        });
+        updateTotalPreview();
+        updateTimelinePreview();
+        titleInput.dispatchEvent(new Event('input'));
+        descInput.dispatchEvent(new Event('input'));
     });
 </script>

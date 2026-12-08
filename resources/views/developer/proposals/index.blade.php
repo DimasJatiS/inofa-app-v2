@@ -163,7 +163,7 @@
                                                 <div class="bg-primary-50 rounded-lg p-3">
                                                     <p class="text-b-4 text-primary-600 mb-1">Your Proposal</p>
                                                     <p class="text-b-1 font-bold text-primary-900">
-                                                        Rp.{{ number_format($proposal->final_price, 0) }}
+                                                        Rp {{ number_format($proposal->final_price, 0, ',', '.') }}
                                                     </p>
                                                 </div>
 
